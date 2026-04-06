@@ -1,98 +1,167 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Search, Star, MapPin } from 'lucide-react-native';
+import { MotiView } from 'moti';
+import * as Haptics from 'expo-haptics';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { theme } from '@/constants/theme';
+import { Input } from '@/components/ui/Input';
+import { CATEGORIES, PROS, getProsByCategory, type Pro } from '@/constants/data';
 
-export default function HomeScreen() {
+// Mini card for horizontal scroll
+function MiniCard({ pro, onPress }: { pro: Pro; onPress: () => void }) {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }}
+      style={{
+        width: 160, marginRight: 12,
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.md,
+        borderWidth: 1, borderColor: theme.colors.borderLight,
+        overflow: 'hidden',
+      }}
+    >
+      <Image
+        source={{ uri: pro.imageUrl }}
+        style={{ width: 160, height: 110, backgroundColor: theme.colors.creme }}
+        resizeMode="cover"
+      />
+      <View style={{ padding: 10 }}>
+        <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: 'bold', color: theme.colors.ebene, marginBottom: 2 }}>
+          {pro.name}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+          <MapPin size={10} color={theme.colors.textTertiary} />
+          <Text numberOfLines={1} style={{ fontSize: 11, color: theme.colors.textTertiary, marginLeft: 3 }}>
+            {pro.location}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Star size={11} color="#C49A3C" fill="#C49A3C" />
+            <Text style={{ fontSize: 11, fontWeight: 'bold', color: theme.colors.textSecondary, marginLeft: 3 }}>
+              {pro.rating}
+            </Text>
+          </View>
+          <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.brunDore }}>
+            {pro.price}€
+          </Text>
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+// Category Section
+function CategorySection({ category, index }: { category: typeof CATEGORIES[0]; index: number }) {
+  const router = useRouter();
+  const pros = getProsByCategory(category.id).slice(0, 10);
+
+  if (pros.length === 0) return null;
+
+  return (
+    <MotiView
+      from={{ opacity: 0, translateY: 10 }}
+      animate={{ opacity: 1, translateY: 0 }}
+      transition={{ type: 'timing', duration: 350, delay: Math.min(index * 60, 400) }}
+      style={{ marginBottom: 28 }}
+    >
+      <View style={{ paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+        <Text style={{ fontSize: 18, marginRight: 6 }}>{category.emoji}</Text>
+        <Text style={{ fontFamily: theme.typography.fontDisplay, fontSize: 16, color: theme.colors.ebene }}>
+          {category.title}
+        </Text>
+        <Text style={{ fontSize: 12, color: theme.colors.textTertiary, marginLeft: 8 }}>
+          ({pros.length})
+        </Text>
+      </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingLeft: 20, paddingRight: 8 }}
+      >
+        {pros.map((pro) => (
+          <MiniCard
+            key={pro.id}
+            pro={pro}
+            onPress={() => router.push(`/pro/${pro.id}`)}
+          />
+        ))}
+      </ScrollView>
+    </MotiView>
+  );
+}
+
+export default function ExploreScreen() {
+  const insets = useSafeAreaInsets();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Filter categories that have results
+  const visibleCategories = CATEGORIES.filter(cat => getProsByCategory(cat.id).length > 0);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.backgroundWarm }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 120, paddingTop: insets.top + 16 }}
+      >
+        {/* Header */}
+        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
+          <Text style={{ fontFamily: theme.typography.fontAccent, fontSize: 28, color: theme.colors.ebene, marginBottom: 4 }}>
+            Trouvez votre Locticien
+          </Text>
+          <Text style={{ fontSize: 15, color: theme.colors.textSecondary }}>
+            {PROS.length} experts vérifiés près de chez vous.
+          </Text>
+        </View>
+
+        {/* Search */}
+        <View style={{ paddingHorizontal: 20, marginBottom: 24 }}>
+          <Input
+            placeholder="Rechercher une ville, un style..."
+            icon={<Search size={18} color={theme.colors.textTertiary} />}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
+
+        {/* Category Chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginBottom: 24 }}
+          contentContainerStyle={{ paddingHorizontal: 20 }}
+        >
+          {visibleCategories.slice(0, 10).map((cat) => (
+            <TouchableOpacity
+              key={cat.id}
+              activeOpacity={0.8}
+              style={{
+                flexDirection: 'row', alignItems: 'center',
+                backgroundColor: theme.colors.surface,
+                borderWidth: 1, borderColor: theme.colors.borderLight,
+                borderRadius: theme.radius.pill,
+                paddingHorizontal: 14, paddingVertical: 8, marginRight: 8,
+              }}
+            >
+              <Text style={{ fontSize: 14, marginRight: 4 }}>{cat.emoji}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.textSecondary }}>
+                {cat.title}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Category Sections with Horizontal Cards */}
+        {visibleCategories.map((cat, i) => (
+          <CategorySection key={cat.id} category={cat} index={i} />
+        ))}
+
+      </ScrollView>
+    </View>
+  );
+}

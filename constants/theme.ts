@@ -1,53 +1,60 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
+export const theme = {
+  colors: {
+    // Backgrounds
+    background: '#FFFFFF',
+    backgroundWarm: '#F5F8F3',
+    backgroundCard: '#F5F8F3',
+    surface: '#FFFFFF',
 
-import { Platform } from 'react-native';
+    // Brand — vert forêt remplace le noir ébène
+    ebene: '#2D3B2A',        // vert forêt profond (remplace #1A1A1A)
+    brunProfond: '#3D4A38',  // vert sombre chaud
+    brunChaud: '#4A5C44',    // vert moyen
+    brunDore: '#7A9B6E',     // vert sauge (remplace brun doré)
+    orDoux: '#8B6F47',       // brun doré conservé pour accents
+    sable: '#C4A882',
+    beigeChaud: '#D4C4AE',
+    creme: '#E4EDE1',        // crème légèrement verdâtre
+    ivoire: '#EDF3EB',       // ivoire vert très clair
+    vertMousse: '#6B9060',   // vert mousse vif
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+    // Semantic
+    success: '#5A8050',      // vert succès légèrement plus vif
+    successLight: '#DFF0DA',
+    warning: '#C49A3C',
+    warningLight: '#FDF5E6',
+    error: '#B85450',
+    errorLight: '#FAEAEA',
 
-export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    // Text
+    textPrimary: '#2D3B2A',  // vert forêt profond (plus doux que noir pur)
+    textSecondary: '#4A5C44',
+    textTertiary: '#7A8E76',
+    textDisabled: '#B0C0AC',
+
+    // Borders
+    borderLight: '#D8E8D4',
+    borderMedium: '#C2D4BE',
   },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+  typography: {
+    fontDisplay: 'Nunito_800ExtraBold',
+    fontBody: 'Nunito_400Regular',
+    fontAccent: 'PlayfairDisplay_600SemiBold',
   },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+    xxl: 48,
+  },
+  radius: {
+    xs: 4,
+    sm: 6,
+    md: 10,
+    lg: 14,
+    xl: 18,
+    pill: 999,
+  }
 };
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
